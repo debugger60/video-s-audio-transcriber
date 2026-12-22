@@ -1,5 +1,5 @@
 # Audio and video
-yt-dlp[default,deno]
+yt-dlp[default]
 pydub>=0.25.1
 ffmpeg-python>=0.2.0
 audioop-lts; python_version >= "3.13"
