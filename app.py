@@ -243,7 +243,10 @@ def process(link, upload, language):
         }
     except Exception as e:
         screen.empty()
-        st.error(f"Processing stopped: {e}")
+        if "403" in str(e) and not upload:
+            st.error("YouTube blocked this download. Choose 'Upload a file' and add the recording instead.")
+        else:
+            st.error(f"Processing stopped: {e}")
         return
 
     query("INSERT INTO meetings VALUES (?,?,?,?)", (meeting["id"], UID, time.time(), json.dumps(meeting)))
@@ -282,7 +285,8 @@ if page in ("Results", "Chat") and not current:
 
 # ---------- pages ----------
 if page == "Home":
-    mode = st.radio("Source", ["YouTube link", "Upload a file"], horizontal=True)
+    mode = st.radio("Source", ["Upload a file", "YouTube link"], horizontal=True)
+    st.caption("YouTube links may fail on this online version. Uploading a file is more reliable.")
     link, upload = "", None
     if mode == "YouTube link":
         link = st.text_input("Paste your YouTube link").strip()
