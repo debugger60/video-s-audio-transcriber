@@ -1,26 +1,25 @@
-# ── AI Meeting Assistant ── requirements.txt ──────────────────────────────
-# Python >= 3.10 recommended
-
-# ── Audio / Video acquisition ────────────────────────────────────────────
+# Audio and video
 yt-dlp[default]
 pydub>=0.25.1
 ffmpeg-python>=0.2.0
+audioop-lts; python_version >= "3.13"
 
-# ── Speech-to-Text (local Whisper) ───────────────────────────────────────
+# Speech to text
 openai-whisper>=20231117
 torch>=2.2.0
 torchaudio>=2.2.0
 
-# ── Translation (Hindi → English) ────────────────────────────────────────
+# Translation
 deep-translator>=1.11.4
 
-# ── LLM Orchestration — LangChain + Google Gemini ────────────────────────
+# LLM
 langchain>=0.2.0
 langchain-core>=0.2.0
 langchain-community>=0.2.0
+langchain-mistralai
 langchain-google-genai>=2.0.0
 
-# ── RAG Pipeline ────────────────────────────────────────────────────────
+# RAG
 chromadb>=0.5.0
 sentence-transformers>=3.0.0
 langchain-huggingface>=0.0.3
@@ -29,18 +28,15 @@ tiktoken>=0.7.0
 langchain-chroma>=0.1.0
 langchain-text-splitters>=0.2.0
 
-# ── Streamlit UI ────────────────────────────────────────────────────────
-streamlit>=1.35.0
+# UI and export
+streamlit>=1.50.0
 streamlit-extras>=0.4.0
 watchdog>=4.0.0
-
-# ── PDF & TXT Export ────────────────────────────────────────────────────
 reportlab>=4.2.0
 fpdf2>=2.7.9
 
-# ── Utilities ───────────────────────────────────────────────────────────
+# Utilities
 python-dotenv>=1.0.0
 numpy>=1.26.0
 tqdm>=4.66.0
 requests>=2.32.0
-audioop-lts
