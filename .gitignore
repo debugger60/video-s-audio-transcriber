@@ -38,3 +38,9 @@ Thumbs.db
 desktop.ini
 
 history/
+
+meeting_transcripts/
+*.webm
+*.mp3
+*.wav
+*.mp4

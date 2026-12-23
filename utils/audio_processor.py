@@ -153,17 +153,11 @@ def download_youtube_audio(url: str) -> str:
         "extractor_retries": 3,
         "socket_timeout": 30,
 
-        # Prefer IPv4 for network connections
+        # Prefer IPv4
         "source_address": "0.0.0.0",
 
-        # YouTube player configuration
-        "extractor_args": {
-            "youtube": {
-                "player_client": ["web_safari"]
-            }
-        },
-
         # JavaScript challenge support
+        # Do not force web_safari.
         "js_runtimes": {
             "deno": {
                 "path": deno_path
@@ -231,7 +225,7 @@ def download_youtube_audio(url: str) -> str:
                 "YouTube returned HTTP 403 Forbidden. "
                 "The selected audio stream was refused. "
                 "This may be caused by YouTube restrictions "
-                "on the cloud server or missing PO-token support. "
+                "or missing PO-token support. "
                 "Please try uploading the audio file."
             ) from exc
 
