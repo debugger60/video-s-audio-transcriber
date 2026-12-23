@@ -3,6 +3,7 @@ import os
 import shutil
 import uuid
 import logging
+import subprocess
 from pathlib import Path
 
 import yt_dlp
@@ -25,20 +26,86 @@ logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------
+# INSTALL AND CONFIGURE DENO
+# --------------------------------------------------
+
+def ensure_deno():
+
+    deno_path = shutil.which("deno")
+
+    # Deno is already installed.
+    if deno_path:
+        logger.info("Deno found: %s", deno_path)
+        return deno_path
+
+    # Install Deno automatically on Linux cloud servers.
+    if os.name != "nt":
+
+        deno_dir = Path.home() / ".deno"
+        deno_bin = deno_dir / "bin" / "deno"
+
+        if not deno_bin.exists():
+
+            logger.info("Deno not found. Installing Deno...")
+
+            installer = Path("/tmp/deno_install.sh")
+
+            try:
+                subprocess.run(
+                    [
+                        "curl",
+                        "-fsSL",
+                        "https://deno.land/install.sh",
+                        "-o",
+                        str(installer),
+                    ],
+                    check=True,
+                    timeout=60,
+                )
+
+                env = os.environ.copy()
+                env["DENO_INSTALL"] = str(deno_dir)
+
+                subprocess.run(
+                    ["sh", str(installer)],
+                    check=True,
+                    env=env,
+                    timeout=180,
+                )
+
+            except Exception as e:
+                raise RuntimeError(
+                    f"Could not install Deno automatically: {e}"
+                ) from e
+
+        # Make Deno available to yt-dlp.
+        os.environ["PATH"] = (
+            str(deno_bin.parent)
+            + os.pathsep
+            + os.environ.get("PATH", "")
+        )
+
+        if deno_bin.exists():
+            logger.info("Deno installed successfully.")
+            return str(deno_bin)
+
+    raise RuntimeError(
+        "Deno is not installed. Please install Deno and restart WAVY."
+    )
+
+
+# --------------------------------------------------
 # CHECK SYSTEM DEPENDENCIES
 # --------------------------------------------------
 
 def check_dependencies():
+
     if shutil.which("ffmpeg") is None:
         raise RuntimeError(
             "FFmpeg is not installed or is not available in PATH."
         )
 
-    if shutil.which("deno") is None:
-        logger.warning(
-            "Deno was not found. YouTube JavaScript challenge "
-            "solving may fail."
-        )
+    return ensure_deno()
 
 
 # --------------------------------------------------
@@ -50,7 +117,7 @@ def download_youtube_audio(url: str) -> str:
     if not url or not url.startswith(("http://", "https://")):
         raise ValueError("Please provide a valid YouTube URL.")
 
-    check_dependencies()
+    deno_path = check_dependencies()
 
     unique_id = uuid.uuid4().hex
 
@@ -79,14 +146,14 @@ def download_youtube_audio(url: str) -> str:
 
         "overwrites": True,
 
-        # Explicit JavaScript runtime for YouTube challenges.
+        # JavaScript runtime for YouTube challenges.
         "js_runtimes": {
             "deno": {
-                "path": shutil.which("deno") or "deno"
+                "path": deno_path
             }
         },
 
-        # Allow yt-dlp to retrieve its EJS challenge components.
+        # Retrieve yt-dlp EJS challenge components.
         "remote_components": ["ejs:github"],
 
         "postprocessors": [
@@ -129,6 +196,7 @@ def download_youtube_audio(url: str) -> str:
             return str(wav_path)
 
     except DownloadError as e:
+
         error = str(e)
 
         logger.exception("YouTube download failed.")
@@ -136,7 +204,7 @@ def download_youtube_audio(url: str) -> str:
         if "403" in error:
             raise RuntimeError(
                 "YouTube returned HTTP 403 Forbidden. "
-                "The server may be blocked by YouTube. "
+                "The cloud server may be blocked by YouTube. "
                 "Try uploading the recording instead."
             ) from e
 
@@ -167,6 +235,7 @@ def convert_to_wav(input_path: str) -> str:
     )
 
     try:
+
         audio = AudioSegment.from_file(str(input_file))
 
         audio = (
@@ -204,6 +273,7 @@ def chunk_audio(
         )
 
     try:
+
         audio = AudioSegment.from_wav(wav_path)
 
         if len(audio) == 0:
